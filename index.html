@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital Khata</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f6b6f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ڈیجیٹل کھاتہ">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Inter:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column, shopkeeper-style ledger. Summary on top, customer rows, detail view with entries. */
+:root{
+  --bg:#f1f5f5; --surface:#ffffff; --fg:#14242a; --muted:#5b6e75; --line:#d7e1e3;
+  --accent:#0f6b6f; --accent-fg:#ffffff; --owe:#b3361f; --paid:#1b7a4a; --soft:#e6f0f0;
+  --font-ur:"Noto Naskh Arabic","Noto Nastaliq Urdu","Geeza Pro","Arial",sans-serif;
+  --font-num:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1a1e; --surface:#162529; --fg:#e6eff1; --muted:#93a8ae; --line:#263a3f;
+    --accent:#4fc3c7; --accent-fg:#0b1b1e; --owe:#ff8a73; --paid:#62d394; --soft:#1d3237;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1a1e; --surface:#162529; --fg:#e6eff1; --muted:#93a8ae; --line:#263a3f;
+  --accent:#4fc3c7; --accent-fg:#0b1b1e; --owe:#ff8a73; --paid:#62d394; --soft:#1d3237;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-ur); font-size:17px; line-height:1.7;
+  padding-block:16px 40px;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.app{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:14px; min-width:0}
+.num{font-family:var(--font-num); font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; display:inline-block}
+h1{font-size:1.5rem; margin:0; font-weight:700}
+h2{font-size:1.15rem; margin:0; font-weight:700}
+.top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+.sub{color:var(--muted); font-size:.9rem; margin:0}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+.total{display:flex; flex-direction:column; gap:2px}
+.total .big{font-size:2.1rem; font-weight:700; color:var(--owe); line-height:1.3}
+.total .big.zero{color:var(--paid)}
+button,input,textarea{font:inherit; color:inherit}
+button{cursor:pointer}
+.btn{border:1px solid var(--line); background:var(--surface); color:var(--fg); border-radius:12px; padding:10px 16px; min-height:46px; font-weight:600}
+.btn.primary{background:var(--accent); color:var(--accent-fg); border-color:var(--accent)}
+.btn.owe{background:var(--owe); color:#fff; border-color:var(--owe)}
+.btn.paid{background:var(--paid); color:#fff; border-color:var(--paid)}
+:root[data-theme="dark"] .btn.owe,:root[data-theme="dark"] .btn.paid{color:#0b1b1e}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.owe,:root:not([data-theme="light"]) .btn.paid{color:#0b1b1e}}
+.btn.small{min-height:38px; padding:6px 12px; font-size:.9rem}
+.btn.link{border:none; background:none; color:var(--accent); padding:6px 4px; min-height:38px}
+.btn.armed{background:var(--owe); color:#fff; border-color:var(--owe)}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,.row:focus-visible,a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.row-actions{display:flex; gap:10px; flex-wrap:wrap}
+.row-actions .btn{flex:1 1 140px}
+.search{width:100%; border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:10px 14px; min-height:46px}
+.list{display:flex; flex-direction:column; gap:8px}
+.row{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; text-align:start; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0}
+.row .who{display:flex; flex-direction:column; min-width:0}
+.row .who b{font-weight:600; overflow-wrap:anywhere}
+.row .who span{color:var(--muted); font-size:.85rem}
+.bal{font-weight:700; white-space:nowrap}
+.bal.owe{color:var(--owe)} .bal.clear{color:var(--paid)}
+.tag{display:inline-block; font-size:.75rem; background:var(--soft); color:var(--accent); border-radius:6px; padding:0 8px; margin-inline-start:6px}
+.form{display:flex; flex-direction:column; gap:10px}
+.form label{font-size:.9rem; color:var(--muted); display:flex; flex-direction:column; gap:4px}
+.form input,.form textarea{border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:10px 12px; min-height:46px; width:100%}
+.form input.latin{direction:ltr; text-align:left; font-family:var(--font-num)}
+.entry{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:none}
+.entry .meta{display:flex; flex-direction:column; min-width:0}
+.entry .meta span{color:var(--muted); font-size:.82rem; overflow-wrap:anywhere}
+.amt{font-weight:700; white-space:nowrap}
+.amt.owe{color:var(--owe)} .amt.paid{color:var(--paid)}
+.banner{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:.92rem}
+.empty{text-align:center; color:var(--muted); padding:22px 8px}
+.msg{font-size:.9rem; color:var(--muted)}
+textarea.backup{min-height:90px; direction:ltr; font-family:var(--font-num); font-size:.8rem}
+a.wa{text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+@media (prefers-reduced-motion: no-preference){ .btn,.row{transition:background-color .15s, border-color .15s} }
+html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}
+</style>
+</head>
+<body>
+
+<div class="app" dir="rtl" lang="ur" id="app"></div>
+
+<script>
+(function(){
+  var KEY = 'digital-khata-v1';
+  var mem = null;
+  var state = { view:'home', id:null, q:'', form:null, backup:false, msg:'' };
+
+  function load(){
+    try { var raw = localStorage.getItem(KEY); if (raw) return JSON.parse(raw); } catch(e){}
+    return mem;
+  }
+  function save(){
+    mem = data;
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e){}
+  }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function day(n){ return Date.now() - n*86400000; }
+
+  var data = load();
+  if (!data || !data.customers) {
+    data = { customers: [
+      { id:uid(), name:'احمد کریانہ اسٹور', phone:'03001234567', sample:true, entries:[
+        { id:uid(), type:'credit', amt:3500, note:'آٹا، چینی، گھی', ts:day(9) },
+        { id:uid(), type:'pay', amt:1000, note:'', ts:day(5) },
+        { id:uid(), type:'credit', amt:800, note:'چائے پتی', ts:day(2) } ] },
+      { id:uid(), name:'بلال بھائی', phone:'03111234567', sample:true, entries:[
+        { id:uid(), type:'credit', amt:1200, note:'دودھ مہینے کا', ts:day(6) },
+        { id:uid(), type:'pay', amt:1200, note:'پوری رقم', ts:day(1) } ] },
+      { id:uid(), name:'خالہ نسرین', phone:'03211234567', sample:true, entries:[
+        { id:uid(), type:'credit', amt:450, note:'سبزی', ts:day(3) } ] }
+    ]};
+  }
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n){ return Number(n).toLocaleString('en-US'); }
+  function fdate(ts){ var d=new Date(ts); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(); }
+  function balance(c){ return c.entries.reduce(function(s,e){ return s + (e.type==='credit' ? e.amt : -e.amt); }, 0); }
+  function find(id){ for (var i=0;i<data.customers.length;i++) if (data.customers[i].id===id) return data.customers[i]; return null; }
+  function waNumber(p){
+    var d = String(p||'').replace(/\D/g,'');
+    if (!d) return '';
+    if (d.indexOf('92')===0 && d.length>=12) return d;
+    if (d.charAt(0)==='0') return '92' + d.slice(1);
+    return d;
+  }
+  function balHtml(b){
+    if (b>0) return '<span class="bal owe"><span class="num">'+fmt(b)+'</span> باقی</span>';
+    if (b<0) return '<span class="bal clear"><span class="num">'+fmt(-b)+'</span> ایڈوانس</span>';
+    return '<span class="bal clear">صاف</span>';
+  }
+
+  function renderHome(){
+    var total = 0, owing = 0;
+    data.customers.forEach(function(c){ var b=balance(c); if (b>0){ total+=b; owing++; } });
+    var q = state.q.trim().toLowerCase();
+    var list = data.customers.filter(function(c){ return !q || c.name.toLowerCase().indexOf(q)>-1 || String(c.phone||'').indexOf(q)>-1; });
+    list.sort(function(a,b){ return balance(b)-balance(a); });
+    var hasSample = data.customers.some(function(c){ return c.sample; });
+    var h = '';
+    h += '<div class="top"><div><h1>ڈیجیٹل کھاتہ</h1><p class="sub">دکان کا ادھار اور وصولی کا حساب</p></div></div>';
+    if (hasSample) h += '<div class="banner"><span>یہ نمونے کے گاہک ہیں۔ اپنا حساب شروع کرنے سے پہلے انہیں ہٹا دیں۔</span><button class="btn small" id="clearSample" type="button">نمونہ ہٹائیں</button></div>';
+    h += '<div class="card total"><span class="sub">کل باقی رقم</span><span class="big'+(total===0?' zero':'')+'"><span class="num">'+fmt(total)+'</span> روپے</span><span class="sub"><span class="num">'+owing+'</span> گاہکوں کی طرف باقی ہے</span></div>';
+    h += '<button class="btn primary" id="addCust" type="button">+ نیا گاہک</button>';
+    if (state.form==='cust') {
+      h += '<form class="card form" id="custForm"><h2>نیا گاہک</h2>'
+        + '<label for="cName">نام<input id="cName" autocomplete="off" required></label>'
+        + '<label for="cPhone">فون نمبر (WhatsApp کے لیے)<input id="cPhone" class="latin" inputmode="tel" placeholder="03001234567" autocomplete="off"></label>'
+        + '<div class="row-actions"><button class="btn primary" type="submit">محفوظ کریں</button><button class="btn" id="cancelForm" type="button">منسوخ</button></div></form>';
+    }
+    h += '<input class="search" id="search" type="search" placeholder="نام یا نمبر سے تلاش کریں" value="'+esc(state.q)+'">';
+    h += '<div class="list">';
+    if (!list.length) h += '<div class="empty">'+(data.customers.length ? 'کوئی گاہک نہیں ملا۔' : 'ابھی کوئی گاہک نہیں۔ اوپر "نیا گاہک" دبائیں۔')+'</div>';
+    list.forEach(function(c){
+      h += '<button class="row" type="button" data-open="'+c.id+'"><span class="who"><b>'+esc(c.name)+(c.sample?'<span class="tag">نمونہ</span>':'')+'</b><span class="num">'+esc(c.phone||'')+'</span></span>'+balHtml(balance(c))+'</button>';
+    });
+    h += '</div>';
+    h += '<div class="card"><div class="top"><h2>بیک اپ</h2><button class="btn small" id="toggleBackup" type="button">'+(state.backup?'بند کریں':'کھولیں')+'</button></div>';
+    if (state.backup) {
+      h += '<div class="form" style="margin-top:10px"><p class="msg">آپ کا حساب صرف اسی فون کے براؤزر میں محفوظ ہے۔ ڈیٹا بچانے کے لیے "کاپی" دبائیں اور متن WhatsApp یا Notes میں رکھ لیں۔ بعد میں اسے یہاں چپکا کر "بحال" کریں۔</p>'
+        + '<textarea class="backup" id="backupText" aria-label="بیک اپ متن"></textarea>'
+        + '<div class="row-actions"><button class="btn primary" id="doCopy" type="button">کاپی</button><button class="btn" id="doRestore" type="button">بحال کریں</button></div>'
+        + '<p class="msg" id="backupMsg">'+esc(state.msg)+'</p></div>';
+    }
+    h += '</div>';
+    return h;
+  }
+
+  function renderDetail(c){
+    var b = balance(c);
+    var h = '';
+    h += '<div class="top"><button class="btn small" id="back" type="button">← واپس</button></div>';
+    h += '<div class="card total"><h1>'+esc(c.name)+'</h1><span class="num sub">'+esc(c.phone||'')+'</span>'
+      + '<span class="big'+(b<=0?' zero':'')+'">'+(b>0?'<span class="num">'+fmt(b)+'</span> روپے باقی':(b<0?'<span class="num">'+fmt(-b)+'</span> روپے ایڈوانس':'حساب صاف'))+'</span></div>';
+    h += '<div class="row-actions"><button class="btn owe" data-form="credit" type="button">ادھار دیا</button><button class="btn paid" data-form="pay" type="button">رقم وصول ہوئی</button></div>';
+    if (state.form==='credit' || state.form==='pay') {
+      h += '<form class="card form" id="entryForm"><h2>'+(state.form==='credit'?'نیا ادھار':'نئی وصولی')+'</h2>'
+        + '<label for="eAmt">رقم (روپے)<input id="eAmt" class="latin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required></label>'
+        + '<label for="eNote">تفصیل (اختیاری)<input id="eNote" autocomplete="off" placeholder="مثلاً آٹا، چینی"></label>'
+        + '<div class="row-actions"><button class="btn primary" type="submit">محفوظ کریں</button><button class="btn" id="cancelForm" type="button">منسوخ</button></div></form>';
+    }
+    var num = waNumber(c.phone);
+    if (b>0 && num) {
+      var text = 'السلام علیکم ' + c.name + '، آپ کی طرف ' + fmt(b) + ' روپے باقی ہیں۔ براہِ مہربانی ادا کر دیں۔ شکریہ۔';
+      h += '<a class="btn primary wa" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent(text)+'">WhatsApp پر یاد دہانی بھیجیں</a>';
+    } else if (b>0) {
+      h += '<p class="msg">WhatsApp یاد دہانی کے لیے گاہک کا فون نمبر درج کریں۔</p>';
+    }
+    h += '<div class="card"><h2>لین دین</h2>';
+    if (!c.entries.length) h += '<div class="empty">ابھی کوئی لین دین نہیں۔</div>';
+    c.entries.slice().sort(function(a,b){ return b.ts-a.ts; }).forEach(function(e){
+      h += '<div class="entry"><div class="meta"><b>'+(e.type==='credit'?'ادھار':'وصولی')+'</b><span><span class="num">'+fdate(e.ts)+'</span>'+(e.note?' · '+esc(e.note):'')+'</span></div>'
+        + '<span class="amt '+(e.type==='credit'?'owe':'paid')+'">'+(e.type==='credit'?'+':'−')+'<span class="num">'+fmt(e.amt)+'</span></span>'
+        + '<button class="btn link" type="button" data-delentry="'+e.id+'" aria-label="حذف">حذف</button></div>';
+    });
+    h += '</div>';
+    h += '<button class="btn small" type="button" id="delCust" style="align-self:flex-start">گاہک حذف کریں</button>';
+    return h;
+  }
+
+  var app = document.getElementById('app');
+  function render(){
+    var c = state.view==='detail' ? find(state.id) : null;
+    if (state.view==='detail' && !c) state.view = 'home';
+    app.innerHTML = state.view==='detail' ? renderDetail(c) : renderHome();
+    bind(c);
+  }
+
+  function arm(btn, idleText, action){
+    if (btn.getAttribute('data-armed')) { action(); return; }
+    btn.setAttribute('data-armed','1'); btn.classList.add('armed'); btn.textContent = 'پکا حذف کریں؟';
+    setTimeout(function(){ if (btn.isConnected) { btn.removeAttribute('data-armed'); btn.classList.remove('armed'); btn.textContent = idleText; } }, 3500);
+  }
+
+  function bind(c){
+    function on(id, ev, fn){ var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
+    on('addCust','click', function(){ state.form = 'cust'; render(); var n=document.getElementById('cName'); if(n) n.focus(); });
+    on('cancelForm','click', function(){ state.form = null; render(); });
+    on('clearSample','click', function(){ data.customers = data.customers.filter(function(x){ return !x.sample; }); save(); render(); });
+    on('search','input', function(e){
+      state.q = e.target.value; render();
+      var s = document.getElementById('search'); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
+    });
+    on('toggleBackup','click', function(){
+      state.backup = !state.backup; state.msg=''; render();
+      var t = document.getElementById('backupText'); if (t) t.value = JSON.stringify(data);
+    });
+    on('doCopy','click', function(){
+      var t = document.getElementById('backupText'); var m = document.getElementById('backupMsg');
+      t.value = JSON.stringify(data);
+      function ok(){ m.textContent = 'کاپی ہو گیا۔'; }
+      function fail(){ t.focus(); t.select(); m.textContent = 'متن منتخب ہو گیا، اسے دبا کر رکھیں اور Copy چنیں۔'; }
+      try { navigator.clipboard.writeText(t.value).then(ok, fail); } catch(e){ fail(); }
+    });
+    on('doRestore','click', function(){
+      var t = document.getElementById('backupText'); var m = document.getElementById('backupMsg');
+      try {
+        var d = JSON.parse(t.value);
+        if (!d || !Array.isArray(d.customers)) throw new Error('bad');
+        data = d; save(); state.msg = 'حساب بحال ہو گیا۔'; render();
+      } catch(e){ m.textContent = 'یہ متن درست بیک اپ نہیں لگتا۔ دوبارہ چپکائیں۔'; }
+    });
+    var cf = document.getElementById('custForm');
+    if (cf) cf.addEventListener('submit', function(e){
+      e.preventDefault();
+      var name = document.getElementById('cName').value.trim();
+      if (!name) return;
+      data.customers.push({ id:uid(), name:name, phone:document.getElementById('cPhone').value.trim(), entries:[] });
+      save(); state.form = null; render();
+    });
+    var ef = document.getElementById('entryForm');
+    if (ef) ef.addEventListener('submit', function(e){
+      e.preventDefault();
+      var amt = parseInt(document.getElementById('eAmt').value.replace(/\D/g,''), 10);
+      if (!amt || amt<=0) return;
+      c.entries.push({ id:uid(), type:state.form, amt:amt, note:document.getElementById('eNote').value.trim(), ts:Date.now() });
+      save(); state.form = null; render();
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('[data-open]'), function(b){
+      b.addEventListener('click', function(){ state.view='detail'; state.id=b.getAttribute('data-open'); state.form=null; render(); window.scrollTo(0,0); });
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('[data-form]'), function(b){
+      b.addEventListener('click', function(){ state.form=b.getAttribute('data-form'); render(); var a=document.getElementById('eAmt'); if(a) a.focus(); });
+    });
+    Array.prototype.forEach.call(app.querySelectorAll('[data-delentry]'), function(b){
+      b.addEventListener('click', function(){ arm(b, 'حذف', function(){
+        var id=b.getAttribute('data-delentry'); c.entries = c.entries.filter(function(x){ return x.id!==id; }); save(); render();
+      }); });
+    });
+    on('back','click', function(){ state.view='home'; state.form=null; render(); });
+    on('delCust','click', function(){ arm(document.getElementById('delCust'), 'گاہک حذف کریں', function(){
+      data.customers = data.customers.filter(function(x){ return x.id!==c.id; }); save(); state.view='home'; render();
+    }); });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
