@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="ur" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f6b6f">
+<meta name="theme-color" content="#f1f5f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1a1e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="کھاتہ">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -34,12 +36,13 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-body{
-  background:var(--bg); color:var(--fg); font-family:var(--font-ur); font-size:17px; line-height:1.7;
-  padding-block:16px 24px;
+html,body{margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--fg)}
+body{font-family:var(--font-ur); font-size:17px; line-height:1.7}
+#sc{height:100vh; height:100dvh; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:var(--bg);
+  padding-top:max(16px, env(safe-area-inset-top, 0px)); padding-bottom:0;
   padding-left:max(16px, env(safe-area-inset-left, 0px));
-  padding-right:max(16px, env(safe-area-inset-right, 0px));
-}
+  padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.app{padding-bottom:24px}
 .app{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:12px; min-width:0}
 .num{font-family:var(--font-num); font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; display:inline-block}
 h1{font-size:1.5rem; margin:0; font-weight:700}
@@ -102,10 +105,9 @@ a.wa{text-decoration:none; display:inline-flex; align-items:center; justify-cont
 .bar{position:sticky; bottom:0; background:var(--bg); display:flex; flex-direction:column; gap:8px; padding-top:8px; padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px))}
 .hint{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--soft); border-radius:12px; padding:8px 14px; font-size:.88rem}
 @media (prefers-reduced-motion: no-preference){ .btn,.row{transition:background-color .15s, border-color .15s} }
-html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}
 </style>
 
-<body><div class="app" dir="rtl" lang="ur" id="app"></div>
+<body><div id="sc"><div class="app" dir="rtl" lang="ur" id="app"></div></div>
 
 <script>
 (function(){
@@ -259,13 +261,13 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     return h;
   }
 
-  var app = document.getElementById('app');
+  var app = document.getElementById('app'); var sc = document.getElementById('sc');
   function render(scrollEnd){
     var c = state.view==='detail' ? find(state.id) : null;
     if (state.view==='detail' && !c) state.view = 'home';
     app.innerHTML = state.view==='detail' ? renderDetail(c) : renderHome();
     bind(c);
-    if (scrollEnd) { try { window.scrollTo(0, document.body.scrollHeight); } catch(e){} }
+    if (scrollEnd) { try { sc.scrollTop = sc.scrollHeight; } catch(e){} }
   }
 
   function arm(btn, idleText, action){
@@ -330,9 +332,9 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         var id=b.getAttribute('data-delentry'); c.entries = c.entries.filter(function(x){ return x.id!==id; }); save(); render();
       }); });
     });
-    on('back','click', function(){ state.view='home'; state.form=null; render(); window.scrollTo(0,0); });
+    on('back','click', function(){ state.view='home'; state.form=null; render(); sc.scrollTop = 0; });
     on('delCust','click', function(){ arm(document.getElementById('delCust'), 'گاہک حذف کریں', function(){
-      data.customers = data.customers.filter(function(x){ return x.id!==c.id; }); save(); state.view='home'; render(); window.scrollTo(0,0);
+      data.customers = data.customers.filter(function(x){ return x.id!==c.id; }); save(); state.view='home'; render(); sc.scrollTop = 0;
     }); });
   }
 
