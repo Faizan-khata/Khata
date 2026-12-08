@@ -1,24 +1,21 @@
 <!doctype html>
-<html lang="ur">
-<head>
-<meta charset="utf-8">
+<html lang="ur" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digital Khata</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="theme-color" content="#0f6b6f">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ڈیجیٹل کھاتہ">
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-title" content="کھاتہ">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Digital Khata</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&family=Inter:wght@500;700&display=swap">
 <style>
-/* Layout: one narrow column, shopkeeper-style ledger. Summary on top, customer rows, detail view with entries. */
+/* Layout: chat-app feel. Home is a list of customers (avatar, name, last entry, balance). Tapping one opens a chat-style page: entries as bubbles, sticky action bar at the bottom. */
 :root{
   --bg:#f1f5f5; --surface:#ffffff; --fg:#14242a; --muted:#5b6e75; --line:#d7e1e3;
   --accent:#0f6b6f; --accent-fg:#ffffff; --owe:#b3361f; --paid:#1b7a4a; --soft:#e6f0f0;
+  --owe-soft:#fbe9e5; --paid-soft:#e3f4ea;
   --font-ur:"Noto Naskh Arabic","Noto Nastaliq Urdu","Geeza Pro","Arial",sans-serif;
   --font-num:"Inter",-apple-system,"Segoe UI",Roboto,sans-serif;
 }
@@ -26,30 +23,31 @@
   :root:not([data-theme="light"]){
     --bg:#0e1a1e; --surface:#162529; --fg:#e6eff1; --muted:#93a8ae; --line:#263a3f;
     --accent:#4fc3c7; --accent-fg:#0b1b1e; --owe:#ff8a73; --paid:#62d394; --soft:#1d3237;
+    --owe-soft:#3a2420; --paid-soft:#17342a;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0e1a1e; --surface:#162529; --fg:#e6eff1; --muted:#93a8ae; --line:#263a3f;
   --accent:#4fc3c7; --accent-fg:#0b1b1e; --owe:#ff8a73; --paid:#62d394; --soft:#1d3237;
+  --owe-soft:#3a2420; --paid-soft:#17342a;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{
   background:var(--bg); color:var(--fg); font-family:var(--font-ur); font-size:17px; line-height:1.7;
-  padding-block:16px 40px;
+  padding-block:16px 24px;
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px));
 }
-.app{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:14px; min-width:0}
+.app{max-width:560px; margin:0 auto; display:flex; flex-direction:column; gap:12px; min-width:0}
 .num{font-family:var(--font-num); font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; display:inline-block}
 h1{font-size:1.5rem; margin:0; font-weight:700}
-h2{font-size:1.15rem; margin:0; font-weight:700}
-.top{display:flex; align-items:center; justify-content:space-between; gap:12px}
+h2{font-size:1.1rem; margin:0; font-weight:700}
 .sub{color:var(--muted); font-size:.9rem; margin:0}
-.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
-.total{display:flex; flex-direction:column; gap:2px}
-.total .big{font-size:2.1rem; font-weight:700; color:var(--owe); line-height:1.3}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 16px}
+.total{display:flex; flex-direction:column; gap:0}
+.total .big{font-size:2rem; font-weight:700; color:var(--owe); line-height:1.4}
 .total .big.zero{color:var(--paid)}
 button,input,textarea{font:inherit; color:inherit}
 button{cursor:pointer}
@@ -60,47 +58,62 @@ button{cursor:pointer}
 :root[data-theme="dark"] .btn.owe,:root[data-theme="dark"] .btn.paid{color:#0b1b1e}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.owe,:root:not([data-theme="light"]) .btn.paid{color:#0b1b1e}}
 .btn.small{min-height:38px; padding:6px 12px; font-size:.9rem}
-.btn.link{border:none; background:none; color:var(--accent); padding:6px 4px; min-height:38px}
+.btn.link{border:none; background:none; color:var(--muted); padding:2px 4px; min-height:28px; font-size:.8rem; font-weight:400}
 .btn.armed{background:var(--owe); color:#fff; border-color:var(--owe)}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible,.row:focus-visible,a:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 .row-actions{display:flex; gap:10px; flex-wrap:wrap}
 .row-actions .btn{flex:1 1 140px}
 .search{width:100%; border:1px solid var(--line); background:var(--surface); border-radius:12px; padding:10px 14px; min-height:46px}
-.list{display:flex; flex-direction:column; gap:8px}
-.row{display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; text-align:start; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:12px 14px; min-width:0}
-.row .who{display:flex; flex-direction:column; min-width:0}
-.row .who b{font-weight:600; overflow-wrap:anywhere}
-.row .who span{color:var(--muted); font-size:.85rem}
-.bal{font-weight:700; white-space:nowrap}
+.list{display:flex; flex-direction:column}
+.row{display:flex; align-items:center; gap:12px; width:100%; text-align:start; background:var(--surface); border:none; border-bottom:1px solid var(--line); padding:10px 12px; min-width:0}
+.list .row:first-child{border-top-left-radius:14px; border-top-right-radius:14px}
+.list .row:last-child{border-bottom:none; border-bottom-left-radius:14px; border-bottom-right-radius:14px}
+.avatar{flex:0 0 auto; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:1.2rem; line-height:1}
+.row .who{display:flex; flex-direction:column; min-width:0; flex:1 1 auto}
+.row .who b{font-weight:600; overflow-wrap:anywhere; line-height:1.4}
+.row .who .last{color:var(--muted); font-size:.82rem; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.side{display:flex; align-items:center; gap:8px; flex:0 0 auto}
+.chev{color:var(--muted); font-size:1.4rem; line-height:1}
+.bal{font-weight:700; white-space:nowrap; font-size:.95rem}
 .bal.owe{color:var(--owe)} .bal.clear{color:var(--paid)}
-.tag{display:inline-block; font-size:.75rem; background:var(--soft); color:var(--accent); border-radius:6px; padding:0 8px; margin-inline-start:6px}
+.tag{display:inline-block; font-size:.7rem; background:var(--soft); color:var(--accent); border-radius:6px; padding:0 8px; margin-inline-start:6px}
 .form{display:flex; flex-direction:column; gap:10px}
 .form label{font-size:.9rem; color:var(--muted); display:flex; flex-direction:column; gap:4px}
 .form input,.form textarea{border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:10px 12px; min-height:46px; width:100%}
 .form input.latin{direction:ltr; text-align:left; font-family:var(--font-num)}
-.entry{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
-.entry:last-child{border-bottom:none}
-.entry .meta{display:flex; flex-direction:column; min-width:0}
-.entry .meta span{color:var(--muted); font-size:.82rem; overflow-wrap:anywhere}
-.amt{font-weight:700; white-space:nowrap}
-.amt.owe{color:var(--owe)} .amt.paid{color:var(--paid)}
 .banner{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:.92rem}
 .empty{text-align:center; color:var(--muted); padding:22px 8px}
 .msg{font-size:.9rem; color:var(--muted)}
 textarea.backup{min-height:90px; direction:ltr; font-family:var(--font-num); font-size:.8rem}
-a.wa{text-decoration:none; display:inline-flex; align-items:center; justify-content:center}
+a.wa{text-decoration:none; display:inline-flex; align-items:center; justify-content:center; min-height:38px; padding:6px 14px; border-radius:12px; font-size:.9rem; font-weight:600; background:var(--accent); color:var(--accent-fg)}
+/* chat page */
+.chead{display:flex; align-items:center; gap:10px}
+.chead .who{display:flex; flex-direction:column; min-width:0; flex:1 1 auto}
+.chead .who b{font-size:1.1rem; overflow-wrap:anywhere; line-height:1.4}
+.chat{display:flex; flex-direction:column; gap:8px; min-height:30vh}
+.bubble{max-width:82%; border-radius:16px; padding:8px 14px; display:flex; flex-direction:column; gap:0; min-width:0}
+.bubble.credit{align-self:flex-start; background:var(--owe-soft); border:1px solid var(--owe)}
+.bubble.pay{align-self:flex-end; background:var(--paid-soft); border:1px solid var(--paid)}
+.bubble .kind{font-size:.8rem; color:var(--muted)}
+.bubble .amt{font-weight:700; font-size:1.25rem; line-height:1.4}
+.bubble.credit .amt{color:var(--owe)} .bubble.pay .amt{color:var(--paid)}
+.bubble .note{font-size:.9rem; overflow-wrap:anywhere}
+.bubble .foot{display:flex; justify-content:space-between; align-items:center; gap:10px; color:var(--muted); font-size:.75rem}
+.bar{position:sticky; bottom:0; background:var(--bg); display:flex; flex-direction:column; gap:8px; padding-top:8px; padding-bottom:calc(8px + env(safe-area-inset-bottom, 0px))}
+.hint{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--soft); border-radius:12px; padding:8px 14px; font-size:.88rem}
 @media (prefers-reduced-motion: no-preference){ .btn,.row{transition:background-color .15s, border-color .15s} }
 html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}
 </style>
-</head>
-<body>
 
-<div class="app" dir="rtl" lang="ur" id="app"></div>
+<body><div class="app" dir="rtl" lang="ur" id="app"></div>
 
 <script>
 (function(){
   var KEY = 'digital-khata-v1';
+  var HINT = 'digital-khata-hint-v2';
   var mem = null;
+  var hintHidden = false;
+  try { hintHidden = localStorage.getItem(HINT) === '1'; } catch(e){}
   var state = { view:'home', id:null, q:'', form:null, backup:false, msg:'' };
 
   function load(){
@@ -134,6 +147,22 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   function fdate(ts){ var d=new Date(ts); return ('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear(); }
   function balance(c){ return c.entries.reduce(function(s,e){ return s + (e.type==='credit' ? e.amt : -e.amt); }, 0); }
   function find(id){ for (var i=0;i<data.customers.length;i++) if (data.customers[i].id===id) return data.customers[i]; return null; }
+  function lastTs(c){
+    var t = c.created || 0;
+    c.entries.forEach(function(e){ if (e.ts > t) t = e.ts; });
+    return t;
+  }
+  function lastEntry(c){
+    var best = null;
+    c.entries.forEach(function(e){ if (!best || e.ts > best.ts) best = e; });
+    return best;
+  }
+  function hue(name){ var h=0; for (var i=0;i<name.length;i++) h = (h*31 + name.charCodeAt(i)) % 360; return h; }
+  function avatar(c, size){
+    var ch = Array.from(c.name.trim())[0] || '?';
+    var st = 'background:hsl('+hue(c.name)+' 42% 36%)' + (size ? ';width:'+size+'px;height:'+size+'px' : '');
+    return '<span class="avatar" style="'+st+'">'+esc(ch)+'</span>';
+  }
   function waNumber(p){
     var d = String(p||'').replace(/\D/g,'');
     if (!d) return '';
@@ -152,7 +181,7 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
     data.customers.forEach(function(c){ var b=balance(c); if (b>0){ total+=b; owing++; } });
     var q = state.q.trim().toLowerCase();
     var list = data.customers.filter(function(c){ return !q || c.name.toLowerCase().indexOf(q)>-1 || String(c.phone||'').indexOf(q)>-1; });
-    list.sort(function(a,b){ return balance(b)-balance(a); });
+    list.sort(function(a,b){ return lastTs(b)-lastTs(a); });
     var hasSample = data.customers.some(function(c){ return c.sample; });
     var h = '';
     h += '<div class="top"><div><h1>ڈیجیٹل کھاتہ</h1><p class="sub">دکان کا ادھار اور وصولی کا حساب</p></div></div>';
@@ -165,16 +194,26 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
         + '<label for="cPhone">فون نمبر (WhatsApp کے لیے)<input id="cPhone" class="latin" inputmode="tel" placeholder="03001234567" autocomplete="off"></label>'
         + '<div class="row-actions"><button class="btn primary" type="submit">محفوظ کریں</button><button class="btn" id="cancelForm" type="button">منسوخ</button></div></form>';
     }
+    if (data.customers.length && !hintHidden) {
+      h += '<div class="hint"><span>کسی گاہک کے نام پر ٹیپ کریں، تو اس کا اپنا صفحہ کھلے گا۔ وہاں جتنا چاہیں لکھیں۔</span><button class="btn small" id="hideHint" type="button">ٹھیک ہے</button></div>';
+    }
     h += '<input class="search" id="search" type="search" placeholder="نام یا نمبر سے تلاش کریں" value="'+esc(state.q)+'">';
-    h += '<div class="list">';
-    if (!list.length) h += '<div class="empty">'+(data.customers.length ? 'کوئی گاہک نہیں ملا۔' : 'ابھی کوئی گاہک نہیں۔ اوپر "نیا گاہک" دبائیں۔')+'</div>';
-    list.forEach(function(c){
-      h += '<button class="row" type="button" data-open="'+c.id+'"><span class="who"><b>'+esc(c.name)+(c.sample?'<span class="tag">نمونہ</span>':'')+'</b><span class="num">'+esc(c.phone||'')+'</span></span>'+balHtml(balance(c))+'</button>';
-    });
-    h += '</div>';
-    h += '<div class="card"><div class="top"><h2>بیک اپ</h2><button class="btn small" id="toggleBackup" type="button">'+(state.backup?'بند کریں':'کھولیں')+'</button></div>';
+    if (!list.length) {
+      h += '<div class="empty">'+(data.customers.length ? 'کوئی گاہک نہیں ملا۔' : 'ابھی کوئی گاہک نہیں۔ اوپر "نیا گاہک" دبائیں۔')+'</div>';
+    } else {
+      h += '<div class="list card" style="padding:0">';
+      list.forEach(function(c){
+        var le = lastEntry(c);
+        var last = le ? (le.type==='credit'?'ادھار ':'وصولی ') + '<span class="num">'+fmt(le.amt)+'</span> · <span class="num">'+fdate(le.ts)+'</span>' : 'ابھی کوئی لین دین نہیں';
+        h += '<button class="row" type="button" data-open="'+c.id+'">'+avatar(c)
+          + '<span class="who"><b>'+esc(c.name)+(c.sample?'<span class="tag">نمونہ</span>':'')+'</b><span class="last">'+last+'</span></span>'
+          + '<span class="side">'+balHtml(balance(c))+'<span class="chev" aria-hidden="true">‹</span></span></button>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="card"><div class="top" style="display:flex;justify-content:space-between;align-items:center"><h2>بیک اپ</h2><button class="btn small" id="toggleBackup" type="button">'+(state.backup?'بند کریں':'کھولیں')+'</button></div>';
     if (state.backup) {
-      h += '<div class="form" style="margin-top:10px"><p class="msg">آپ کا حساب صرف اسی فون کے براؤزر میں محفوظ ہے۔ ڈیٹا بچانے کے لیے "کاپی" دبائیں اور متن WhatsApp یا Notes میں رکھ لیں۔ بعد میں اسے یہاں چپکا کر "بحال" کریں۔</p>'
+      h += '<div class="form" style="margin-top:10px"><p class="msg">آپ کا حساب صرف اسی فون میں محفوظ ہے۔ ڈیٹا بچانے کے لیے "کاپی" دبائیں اور متن WhatsApp یا Notes میں رکھ لیں۔ بعد میں اسے یہاں چپکا کر "بحال" کریں۔</p>'
         + '<textarea class="backup" id="backupText" aria-label="بیک اپ متن"></textarea>'
         + '<div class="row-actions"><button class="btn primary" id="doCopy" type="button">کاپی</button><button class="btn" id="doRestore" type="button">بحال کریں</button></div>'
         + '<p class="msg" id="backupMsg">'+esc(state.msg)+'</p></div>';
@@ -185,42 +224,48 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
 
   function renderDetail(c){
     var b = balance(c);
+    var num = waNumber(c.phone);
     var h = '';
-    h += '<div class="top"><button class="btn small" id="back" type="button">← واپس</button></div>';
-    h += '<div class="card total"><h1>'+esc(c.name)+'</h1><span class="num sub">'+esc(c.phone||'')+'</span>'
-      + '<span class="big'+(b<=0?' zero':'')+'">'+(b>0?'<span class="num">'+fmt(b)+'</span> روپے باقی':(b<0?'<span class="num">'+fmt(-b)+'</span> روپے ایڈوانس':'حساب صاف'))+'</span></div>';
-    h += '<div class="row-actions"><button class="btn owe" data-form="credit" type="button">ادھار دیا</button><button class="btn paid" data-form="pay" type="button">رقم وصول ہوئی</button></div>';
+    h += '<div class="chead"><button class="btn small" id="back" type="button">→ واپس</button>'+avatar(c)
+      + '<div class="who"><b>'+esc(c.name)+'</b><span class="num sub">'+esc(c.phone||'')+'</span></div></div>';
+    h += '<div class="card total"><span class="sub">'+(b>0?'اس گاہک کی طرف باقی':(b<0?'گاہک کا ایڈوانس':'حساب'))+'</span><span class="big'+(b<=0?' zero':'')+'">'+(b===0?'صاف':'<span class="num">'+fmt(Math.abs(b))+'</span> روپے')+'</span></div>';
+    if (b>0 && num) {
+      var text = 'السلام علیکم ' + c.name + '، آپ کی طرف ' + fmt(b) + ' روپے باقی ہیں۔ براہِ مہربانی ادا کر دیں۔ شکریہ۔';
+      h += '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent(text)+'">WhatsApp پر یاد دہانی بھیجیں</a>';
+    } else if (b>0) {
+      h += '<p class="msg">WhatsApp یاد دہانی کے لیے گاہک کا فون نمبر درج کریں۔</p>';
+    }
+    h += '<div class="chat" id="chat">';
+    if (!c.entries.length) h += '<div class="empty">ابھی کوئی لین دین نہیں۔ نیچے سے "ادھار دیا" یا "رقم وصول ہوئی" دبائیں۔</div>';
+    c.entries.slice().sort(function(a,b){ return a.ts-b.ts; }).forEach(function(e){
+      var credit = e.type==='credit';
+      h += '<div class="bubble '+(credit?'credit':'pay')+'"><span class="kind">'+(credit?'ادھار دیا':'رقم وصول ہوئی')+'</span>'
+        + '<span class="amt">'+(credit?'+':'−')+'<span class="num">'+fmt(e.amt)+'</span></span>'
+        + (e.note ? '<span class="note">'+esc(e.note)+'</span>' : '')
+        + '<span class="foot"><span class="num">'+fdate(e.ts)+'</span><button class="btn link" type="button" data-delentry="'+e.id+'" aria-label="حذف">حذف</button></span></div>';
+    });
+    h += '</div>';
+    h += '<div class="bar">';
     if (state.form==='credit' || state.form==='pay') {
       h += '<form class="card form" id="entryForm"><h2>'+(state.form==='credit'?'نیا ادھار':'نئی وصولی')+'</h2>'
         + '<label for="eAmt">رقم (روپے)<input id="eAmt" class="latin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" required></label>'
         + '<label for="eNote">تفصیل (اختیاری)<input id="eNote" autocomplete="off" placeholder="مثلاً آٹا، چینی"></label>'
         + '<div class="row-actions"><button class="btn primary" type="submit">محفوظ کریں</button><button class="btn" id="cancelForm" type="button">منسوخ</button></div></form>';
+    } else {
+      h += '<div class="row-actions"><button class="btn owe" data-form="credit" type="button">ادھار دیا</button><button class="btn paid" data-form="pay" type="button">رقم وصول ہوئی</button></div>';
     }
-    var num = waNumber(c.phone);
-    if (b>0 && num) {
-      var text = 'السلام علیکم ' + c.name + '، آپ کی طرف ' + fmt(b) + ' روپے باقی ہیں۔ براہِ مہربانی ادا کر دیں۔ شکریہ۔';
-      h += '<a class="btn primary wa" target="_blank" rel="noopener" href="https://wa.me/'+num+'?text='+encodeURIComponent(text)+'">WhatsApp پر یاد دہانی بھیجیں</a>';
-    } else if (b>0) {
-      h += '<p class="msg">WhatsApp یاد دہانی کے لیے گاہک کا فون نمبر درج کریں۔</p>';
-    }
-    h += '<div class="card"><h2>لین دین</h2>';
-    if (!c.entries.length) h += '<div class="empty">ابھی کوئی لین دین نہیں۔</div>';
-    c.entries.slice().sort(function(a,b){ return b.ts-a.ts; }).forEach(function(e){
-      h += '<div class="entry"><div class="meta"><b>'+(e.type==='credit'?'ادھار':'وصولی')+'</b><span><span class="num">'+fdate(e.ts)+'</span>'+(e.note?' · '+esc(e.note):'')+'</span></div>'
-        + '<span class="amt '+(e.type==='credit'?'owe':'paid')+'">'+(e.type==='credit'?'+':'−')+'<span class="num">'+fmt(e.amt)+'</span></span>'
-        + '<button class="btn link" type="button" data-delentry="'+e.id+'" aria-label="حذف">حذف</button></div>';
-    });
     h += '</div>';
     h += '<button class="btn small" type="button" id="delCust" style="align-self:flex-start">گاہک حذف کریں</button>';
     return h;
   }
 
   var app = document.getElementById('app');
-  function render(){
+  function render(scrollEnd){
     var c = state.view==='detail' ? find(state.id) : null;
     if (state.view==='detail' && !c) state.view = 'home';
     app.innerHTML = state.view==='detail' ? renderDetail(c) : renderHome();
     bind(c);
+    if (scrollEnd) { try { window.scrollTo(0, document.body.scrollHeight); } catch(e){} }
   }
 
   function arm(btn, idleText, action){
@@ -232,8 +277,9 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
   function bind(c){
     function on(id, ev, fn){ var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
     on('addCust','click', function(){ state.form = 'cust'; render(); var n=document.getElementById('cName'); if(n) n.focus(); });
-    on('cancelForm','click', function(){ state.form = null; render(); });
+    on('cancelForm','click', function(){ state.form = null; render(state.view==='detail'); });
     on('clearSample','click', function(){ data.customers = data.customers.filter(function(x){ return !x.sample; }); save(); render(); });
+    on('hideHint','click', function(){ hintHidden = true; try { localStorage.setItem(HINT,'1'); } catch(e){} render(); });
     on('search','input', function(e){
       state.q = e.target.value; render();
       var s = document.getElementById('search'); if (s){ s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
@@ -262,7 +308,7 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       e.preventDefault();
       var name = document.getElementById('cName').value.trim();
       if (!name) return;
-      data.customers.push({ id:uid(), name:name, phone:document.getElementById('cPhone').value.trim(), entries:[] });
+      data.customers.push({ id:uid(), name:name, phone:document.getElementById('cPhone').value.trim(), created:Date.now(), entries:[] });
       save(); state.form = null; render();
     });
     var ef = document.getElementById('entryForm');
@@ -271,27 +317,27 @@ html{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset
       var amt = parseInt(document.getElementById('eAmt').value.replace(/\D/g,''), 10);
       if (!amt || amt<=0) return;
       c.entries.push({ id:uid(), type:state.form, amt:amt, note:document.getElementById('eNote').value.trim(), ts:Date.now() });
-      save(); state.form = null; render();
+      save(); state.form = null; render(true);
     });
     Array.prototype.forEach.call(app.querySelectorAll('[data-open]'), function(b){
-      b.addEventListener('click', function(){ state.view='detail'; state.id=b.getAttribute('data-open'); state.form=null; render(); window.scrollTo(0,0); });
+      b.addEventListener('click', function(){ state.view='detail'; state.id=b.getAttribute('data-open'); state.form=null; render(true); });
     });
     Array.prototype.forEach.call(app.querySelectorAll('[data-form]'), function(b){
-      b.addEventListener('click', function(){ state.form=b.getAttribute('data-form'); render(); var a=document.getElementById('eAmt'); if(a) a.focus(); });
+      b.addEventListener('click', function(){ state.form=b.getAttribute('data-form'); render(true); var a=document.getElementById('eAmt'); if(a) a.focus(); });
     });
     Array.prototype.forEach.call(app.querySelectorAll('[data-delentry]'), function(b){
       b.addEventListener('click', function(){ arm(b, 'حذف', function(){
         var id=b.getAttribute('data-delentry'); c.entries = c.entries.filter(function(x){ return x.id!==id; }); save(); render();
       }); });
     });
-    on('back','click', function(){ state.view='home'; state.form=null; render(); });
+    on('back','click', function(){ state.view='home'; state.form=null; render(); window.scrollTo(0,0); });
     on('delCust','click', function(){ arm(document.getElementById('delCust'), 'گاہک حذف کریں', function(){
-      data.customers = data.customers.filter(function(x){ return x.id!==c.id; }); save(); state.view='home'; render();
+      data.customers = data.customers.filter(function(x){ return x.id!==c.id; }); save(); state.view='home'; render(); window.scrollTo(0,0);
     }); });
   }
 
   render();
 })();
 </script>
-</body>
-</html>
+
+</body></html>
