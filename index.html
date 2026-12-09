@@ -36,9 +36,9 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--fg)}
+html,body{margin:0; position:fixed; inset:0; width:100%; height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--fg)}
 body{font-family:var(--font-ur); font-size:17px; line-height:1.7}
-#sc{height:100vh; height:100dvh; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:var(--bg);
+#sc{position:absolute; inset:0; overflow-x:clip; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; touch-action:pan-y; background:var(--bg);
   padding-top:max(16px, env(safe-area-inset-top, 0px)); padding-bottom:0;
   padding-left:max(16px, env(safe-area-inset-left, 0px));
   padding-right:max(16px, env(safe-area-inset-right, 0px))}
@@ -338,6 +338,16 @@ a.wa{text-decoration:none; display:inline-flex; align-items:center; justify-cont
     }); });
   }
 
+  // Old iPhones ignore overscroll/touch-action: block sideways dragging by hand.
+  (function(){
+    var sx=0, sy=0, lock=null;
+    document.addEventListener('touchstart', function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; lock=null; }, {passive:true});
+    document.addEventListener('touchmove', function(e){
+      var t=e.touches[0], dx=Math.abs(t.clientX-sx), dy=Math.abs(t.clientY-sy);
+      if (lock===null && (dx>4 || dy>4)) lock = dx>dy ? 'x' : 'y';
+      if (lock==='x' && e.cancelable) e.preventDefault();
+    }, {passive:false});
+  })();
   render();
 })();
 </script>
